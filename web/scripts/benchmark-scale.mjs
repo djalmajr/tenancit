@@ -85,7 +85,14 @@ async function afterRender() {
 
 async function measureBrowser(profile) {
   const browser = await chromium.launch(
-    process.env.CI ? { headless: true } : { channel: "chrome", headless: true },
+    process.env.CI
+      ? { headless: true }
+      : {
+          // Without the flag, a killed Chrome leaves a code_sign_clone behind on macOS.
+          args: ["--disable-features=MacAppCodeSignClone"],
+          channel: "chrome",
+          headless: true,
+        },
   );
   const context = await browser.newContext({
     deviceScaleFactor: 1,
